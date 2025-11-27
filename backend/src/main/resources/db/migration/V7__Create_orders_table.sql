@@ -26,3 +26,4 @@ CREATE TABLE order_items (
     price NUMERIC(10,2) NOT NULL
 );
 
+

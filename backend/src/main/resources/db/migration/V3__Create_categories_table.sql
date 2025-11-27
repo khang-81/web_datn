@@ -8,3 +8,4 @@ CREATE TABLE categories (
     updated_at TIMESTAMP
 );
 
+

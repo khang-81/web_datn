@@ -12,3 +12,4 @@ CREATE TABLE sellers (
     updated_at TIMESTAMP
 );
 
+

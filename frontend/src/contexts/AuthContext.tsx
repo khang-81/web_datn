@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
 import { User, AuthResponse } from '../types'
 import { authApi, LoginRequest, RegisterRequest } from '../api/auth'
-import jwtDecode from 'jwt-decode'
+import { jwtDecode } from 'jwt-decode'
 
 interface AuthContextType {
   user: User | null

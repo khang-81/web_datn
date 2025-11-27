@@ -12,3 +12,4 @@ public interface SellerRepository extends JpaRepository<Seller, Long> {
     Optional<Seller> findByStoreName(String storeName);
 }
 
+

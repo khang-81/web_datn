@@ -21,3 +21,4 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     Long countByProductId(@Param("productId") Long productId);
 }
 
+

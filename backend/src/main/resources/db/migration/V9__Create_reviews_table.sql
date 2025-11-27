@@ -11,3 +11,4 @@ CREATE TABLE reviews (
 CREATE INDEX idx_review_product ON reviews(product_id);
 CREATE INDEX idx_review_user ON reviews(user_id);
 
+

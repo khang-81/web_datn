@@ -16,3 +16,4 @@ CREATE TABLE product_variants (
     sku VARCHAR(100)
 );
 
+
