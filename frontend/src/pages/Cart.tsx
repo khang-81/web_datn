@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { cartApi } from '../api/cart'
 
 const Cart = () => {
@@ -16,6 +17,10 @@ const Cart = () => {
             cartApi.updateItem(cartItemId, quantity),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['cart'] })
+            toast.success('Cart updated!')
+        },
+        onError: () => {
+            toast.error('Failed to update cart item')
         },
     })
 
@@ -23,6 +28,10 @@ const Cart = () => {
         mutationFn: (cartItemId: number) => cartApi.removeItem(cartItemId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['cart'] })
+            toast.success('Item removed from cart!')
+        },
+        onError: () => {
+            toast.error('Failed to remove item')
         },
     })
 
@@ -73,57 +82,74 @@ const Cart = () => {
                         {cart.items.map((item) => (
                             <div
                                 key={item.id}
-                                className="bg-white rounded-xl p-6 shadow-md flex flex-col sm:flex-row gap-4 items-center"
+                                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow"
                             >
-                                <img
-                                    src={item.productImage || 'https://via.placeholder.com/100'}
-                                    alt={item.productName}
-                                    className="w-24 h-24 object-cover rounded-lg"
-                                    onError={(e) => {
-                                        const target = e.target as HTMLImageElement
-                                        target.src = 'https://via.placeholder.com/100'
-                                    }}
-                                />
-                                <div className="flex-1 min-w-0">
-                                    <h3 className="text-lg font-semibold text-gray-900 mb-1 truncate">{item.productName}</h3>
-                                    {item.variantName && (
-                                        <p className="text-sm text-gray-600 mb-2">{item.variantName}</p>
-                                    )}
-                                    <p className="text-xl font-bold text-blue-600">${item.price.toFixed(2)}</p>
-                                </div>
-                                <div className="flex items-center gap-4">
-                                    <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
-                                        <button
-                                            onClick={() => updateItemMutation.mutate({ cartItemId: item.id, quantity: item.quantity - 1 })}
-                                            disabled={updateItemMutation.isPending || item.quantity <= 1}
-                                            className="px-3 py-2 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            −
-                                        </button>
-                                        <span className="px-4 py-2 font-semibold text-gray-800 min-w-[50px] text-center">
-                                            {item.quantity}
-                                        </span>
-                                        <button
-                                            onClick={() => updateItemMutation.mutate({ cartItemId: item.id, quantity: item.quantity + 1 })}
-                                            disabled={updateItemMutation.isPending}
-                                            className="px-3 py-2 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            +
-                                        </button>
+                                <div className="flex flex-col sm:flex-row gap-4">
+                                    <Link to={`/products/${item.productId}`} className="flex-shrink-0">
+                                        <img
+                                            src={item.productImage || 'https://via.placeholder.com/100'}
+                                            alt={item.productName}
+                                            className="w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-lg hover:opacity-80 transition-opacity"
+                                            onError={(e) => {
+                                                const target = e.target as HTMLImageElement
+                                                target.src = 'https://via.placeholder.com/100'
+                                            }}
+                                        />
+                                    </Link>
+                                    <div className="flex-1 min-w-0">
+                                        <Link to={`/products/${item.productId}`}>
+                                            <h3 className="text-lg font-semibold text-gray-900 mb-1 hover:text-blue-600 transition-colors">
+                                                {item.productName}
+                                            </h3>
+                                        </Link>
+                                        {item.variantName && (
+                                            <p className="text-sm text-gray-600 mb-2">{item.variantName}</p>
+                                        )}
+                                        <p className="text-xl font-bold text-blue-600 mb-4">${item.price.toFixed(2)}</p>
+                                        
+                                        <div className="flex items-center justify-between flex-wrap gap-4">
+                                            <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
+                                                <button
+                                                    onClick={() => updateItemMutation.mutate({ cartItemId: item.id, quantity: item.quantity - 1 })}
+                                                    disabled={updateItemMutation.isPending || item.quantity <= 1}
+                                                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                                                >
+                                                    −
+                                                </button>
+                                                <span className="px-4 py-2 font-semibold text-gray-800 min-w-[60px] text-center bg-white">
+                                                    {item.quantity}
+                                                </span>
+                                                <button
+                                                    onClick={() => updateItemMutation.mutate({ cartItemId: item.id, quantity: item.quantity + 1 })}
+                                                    disabled={updateItemMutation.isPending}
+                                                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+                                            <div className="flex items-center gap-4">
+                                                <div className="text-right">
+                                                    <p className="text-xs text-gray-500">Subtotal</p>
+                                                    <p className="text-lg font-bold text-gray-900">${item.subtotal.toFixed(2)}</p>
+                                                </div>
+                                                <button
+                                                    onClick={() => {
+                                                        if (confirm('Are you sure you want to remove this item?')) {
+                                                            removeItemMutation.mutate(item.id)
+                                                        }
+                                                    }}
+                                                    disabled={removeItemMutation.isPending}
+                                                    className="w-10 h-10 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    aria-label="Remove item"
+                                                    title="Remove item"
+                                                >
+                                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="text-right min-w-[80px]">
-                                        <p className="text-lg font-bold text-gray-900">${item.subtotal.toFixed(2)}</p>
-                                    </div>
-                                    <button
-                                        onClick={() => removeItemMutation.mutate(item.id)}
-                                        disabled={removeItemMutation.isPending}
-                                        className="w-10 h-10 flex items-center justify-center text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                        aria-label="Remove item"
-                                    >
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
                                 </div>
                             </div>
                         ))}

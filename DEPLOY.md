@@ -89,6 +89,74 @@ Tất cả tài khoản sử dụng mật khẩu: `password123`
 
 ## Xử lý sự cố
 
+### Sản phẩm không hiển thị trên Frontend
+
+**1. Kiểm tra Backend đang chạy:**
+```bash
+# Kiểm tra container backend
+docker-compose ps backend
+
+# Xem logs backend
+docker-compose logs backend
+
+# Kiểm tra backend có response không
+curl http://localhost:8080/api/v1/products
+```
+
+**2. Kiểm tra Database có dữ liệu:**
+```bash
+# Vào container database
+docker-compose exec postgres psql -U postgres -d marketplace_db
+
+# Kiểm tra số lượng products
+SELECT COUNT(*) FROM products;
+
+# Xem danh sách products
+SELECT id, name, price, active FROM products LIMIT 10;
+
+# Thoát: \q
+```
+
+**3. Kiểm tra Frontend có kết nối được Backend:**
+```bash
+# Vào container frontend
+docker-compose exec frontend sh
+
+# Test API call từ frontend
+wget -O- http://backend:8080/api/v1/products
+
+# Hoặc từ browser console trên http://localhost
+# Mở Developer Tools > Network > Xem request đến /api/v1/products
+```
+
+**4. Kiểm tra Nginx proxy:**
+```bash
+# Xem logs nginx
+docker-compose logs frontend | grep -i error
+
+# Test nginx config
+docker-compose exec frontend nginx -t
+```
+
+**5. Kiểm tra CORS:**
+- Mở Browser Developer Tools > Console
+- Xem có lỗi CORS không
+- Nếu có, kiểm tra CORS_ORIGINS trong docker-compose.yml
+
+**6. Rebuild toàn bộ:**
+```bash
+# Dừng và xóa tất cả
+docker-compose down -v
+
+# Rebuild lại
+docker-compose up -d --build
+
+# Đợi backend khởi động (khoảng 30-60 giây)
+docker-compose logs -f backend
+
+# Khi thấy "Started MarketplaceApplication", backend đã sẵn sàng
+```
+
 ### Container không start
 
 ```bash
@@ -181,5 +249,12 @@ docker-compose down -v
 ```
 
 ⚠️ **Cảnh báo**: Lệnh này sẽ xóa tất cả dữ liệu trong database!
+
+
+
+
+
+
+
 
 

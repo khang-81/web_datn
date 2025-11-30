@@ -29,3 +29,10 @@ echo View logs: docker-compose logs -f
 pause
 
 
+
+
+
+
+
+
+

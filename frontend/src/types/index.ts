@@ -131,4 +131,28 @@ export interface Order {
   updatedAt: string
 }
 
+export interface Review {
+  id: number
+  productId: number
+  userId: number
+  username: string
+  rating: number
+  comment?: string
+  createdAt: string
+  updatedAt?: string
+}
+
+export interface CreateReviewRequest {
+  productId: number
+  rating: number
+  comment?: string
+}
+
+
+
+
+
+
+
+
 

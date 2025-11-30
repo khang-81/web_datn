@@ -1,4 +1,9 @@
+import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
+
 const SellerDashboard = () => {
+  const navigate = useNavigate()
+
   const dashboardItems = [
     {
       icon: (
@@ -9,6 +14,7 @@ const SellerDashboard = () => {
       title: 'Manage Products',
       description: 'Create, edit, and manage your product listings.',
       color: 'from-blue-500 to-blue-600',
+      onClick: () => navigate('/seller/products'),
     },
     {
       icon: (
@@ -19,6 +25,7 @@ const SellerDashboard = () => {
       title: 'Orders',
       description: 'View and manage customer orders.',
       color: 'from-purple-500 to-purple-600',
+      onClick: () => navigate('/seller/orders'),
     },
     {
       icon: (
@@ -29,6 +36,7 @@ const SellerDashboard = () => {
       title: 'Analytics',
       description: 'View your sales and performance metrics.',
       color: 'from-green-500 to-green-600',
+      onClick: () => toast('Analytics coming soon!', { icon: 'ℹ️' }),
     },
   ]
 
@@ -41,7 +49,8 @@ const SellerDashboard = () => {
           {dashboardItems.map((item, index) => (
             <div
               key={index}
-              className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+              className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+              onClick={item.onClick}
             >
               <div className={`w-16 h-16 bg-gradient-to-br ${item.color} rounded-lg flex items-center justify-center text-white mb-4`}>
                 {item.icon}

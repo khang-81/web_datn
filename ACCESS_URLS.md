@@ -81,3 +81,10 @@ docker-compose logs -f postgres
   - Password: `password123`
 
 
+
+
+
+
+
+
+

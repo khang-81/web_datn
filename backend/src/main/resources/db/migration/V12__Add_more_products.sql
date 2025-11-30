@@ -72,3 +72,10 @@ INSERT INTO product_images (product_id, image_url, is_primary, display_order) VA
 ((SELECT id FROM products WHERE name = 'Tennis Racket'), 'https://images.unsplash.com/photo-1622163642999-9586e0f9e9a8?w=400', TRUE, 0);
 
 
+
+
+
+
+
+
+

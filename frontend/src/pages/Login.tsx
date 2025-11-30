@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import toast from 'react-hot-toast'
+import { Role } from '../types'
 
 const loginSchema = z.object({
     usernameOrEmail: z.string().min(1, 'Username or email is required'),
@@ -14,9 +16,15 @@ type LoginFormData = z.infer<typeof loginSchema>
 
 const Login = () => {
     const navigate = useNavigate()
+    const location = useLocation()
     const { login } = useAuth()
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+
+    // Check for registration success message (if navigated from register page)
+    useEffect(() => {
+        // This is now handled by toast in Register page, but keeping for backwards compatibility
+    }, [location.state])
 
     const {
         register,
@@ -26,21 +34,49 @@ const Login = () => {
         resolver: zodResolver(loginSchema),
     })
 
+    const getRedirectPath = (role: Role): string => {
+        switch (role) {
+            case Role.ADMIN:
+                return '/admin'
+            case Role.SELLER:
+                return '/seller'
+            case Role.BUYER:
+            default:
+                return '/'
+        }
+    }
+
     const onSubmit = async (data: LoginFormData) => {
         setError('')
         setLoading(true)
         try {
             await login(data)
-            navigate('/')
+            // Get user role from localStorage (set synchronously by login function in AuthContext)
+            const userStr = localStorage.getItem('user')
+            if (userStr) {
+                try {
+                    const user = JSON.parse(userStr)
+                    const redirectPath = getRedirectPath(user.role as Role)
+                    toast.success(`Welcome back, ${user.username}!`)
+                    navigate(redirectPath)
+                } catch (parseError) {
+                    console.error('Error parsing user data:', parseError)
+                    navigate('/')
+                }
+            } else {
+                navigate('/')
+            }
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Login failed. Please try again.')
+            const errorMessage = err.response?.data?.error || 'Login failed. Please try again.'
+            setError(errorMessage)
+            toast.error(errorMessage)
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4">
+        <div className="min-h-[calc(100vh-12rem)] bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4">
             <div className="max-w-md w-full">
                 <div className="bg-white rounded-2xl shadow-xl p-8">
                     <div className="text-center mb-8">

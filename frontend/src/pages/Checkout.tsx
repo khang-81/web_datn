@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { cartApi } from '../api/cart'
 import { ordersApi, CreateOrderRequest } from '../api/orders'
 import { PaymentMethod } from '../types'
@@ -49,7 +50,7 @@ const Checkout = () => {
 
     const onSubmit = async (data: CheckoutFormData) => {
         if (!cart || cart.items.length === 0) {
-            alert('Cart is empty')
+            toast.error('Cart is empty')
             return
         }
 
@@ -60,7 +61,7 @@ const Checkout = () => {
                 shippingFee: 10.0,
             })
         } catch (error) {
-            alert('Failed to create order. Please try again.')
+            toast.error('Failed to create order. Please try again.')
         } finally {
             setLoading(false)
         }

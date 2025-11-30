@@ -14,3 +14,10 @@ CREATE INDEX idx_payment_order ON payments(order_id);
 CREATE INDEX idx_payment_status ON payments(status);
 
 
+
+
+
+
+
+
+

@@ -50,7 +50,7 @@ public class CartService {
                     return cartRepository.save(Cart.builder().user(user).build());
                 });
         
-        Product product = productRepository.findById(productId)
+        Product product = productRepository.findByIdWithRelations(productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "id", productId));
         
         if (!product.getActive()) {
@@ -170,5 +170,12 @@ public class CartService {
                 .build();
     }
 }
+
+
+
+
+
+
+
 
 

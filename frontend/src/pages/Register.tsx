@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthContext'
+import { authApi } from '../api/auth'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import toast from 'react-hot-toast'
 
 const registerSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 characters'),
@@ -18,7 +19,6 @@ type RegisterFormData = z.infer<typeof registerSchema>
 
 const Register = () => {
   const navigate = useNavigate()
-  const { register: registerUser } = useAuth()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -34,17 +34,21 @@ const Register = () => {
     setError('')
     setLoading(true)
     try {
-      await registerUser(data)
-      navigate('/')
+      // Call API directly without saving token
+      await authApi.register(data)
+      toast.success('Registration successful! Please login to continue.')
+      navigate('/login')
     } catch (err: any) {
-      setError(err.response?.data?.error || 'Registration failed. Please try again.')
+      const errorMessage = err.response?.data?.error || 'Registration failed. Please try again.'
+      setError(errorMessage)
+      toast.error(errorMessage)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4">
+    <div className="min-h-[calc(100vh-12rem)] bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center py-12 px-4">
       <div className="max-w-md w-full">
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <div className="text-center mb-8">

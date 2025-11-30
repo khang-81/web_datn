@@ -33,3 +33,10 @@ echo "📝 View logs:"
 echo "   docker-compose logs -f"
 
 
+
+
+
+
+
+
+

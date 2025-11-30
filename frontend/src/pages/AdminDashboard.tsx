@@ -1,4 +1,8 @@
+import { useNavigate } from 'react-router-dom'
+
 const AdminDashboard = () => {
+    const navigate = useNavigate()
+
     const dashboardItems = [
         {
             icon: (
@@ -9,6 +13,7 @@ const AdminDashboard = () => {
             title: 'Manage Users',
             description: 'View and manage user accounts.',
             color: 'from-blue-500 to-blue-600',
+            onClick: () => navigate('/admin/users'),
         },
         {
             icon: (
@@ -19,6 +24,7 @@ const AdminDashboard = () => {
             title: 'Manage Products',
             description: 'Review and manage all products.',
             color: 'from-purple-500 to-purple-600',
+            onClick: () => navigate('/admin/products'),
         },
         {
             icon: (
@@ -29,6 +35,7 @@ const AdminDashboard = () => {
             title: 'Manage Orders',
             description: 'View and manage all orders.',
             color: 'from-green-500 to-green-600',
+            onClick: () => navigate('/admin/orders'),
         },
         {
             icon: (
@@ -39,6 +46,7 @@ const AdminDashboard = () => {
             title: 'Manage Categories',
             description: 'Create and manage product categories.',
             color: 'from-orange-500 to-orange-600',
+            onClick: () => navigate('/admin/categories'),
         },
     ]
 
@@ -51,7 +59,8 @@ const AdminDashboard = () => {
                     {dashboardItems.map((item, index) => (
                         <div
                             key={index}
-                            className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow"
+                            className="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+                            onClick={item.onClick}
                         >
                             <div className={`w-16 h-16 bg-gradient-to-br ${item.color} rounded-lg flex items-center justify-center text-white mb-4`}>
                                 {item.icon}

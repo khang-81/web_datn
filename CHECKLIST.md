@@ -89,3 +89,10 @@ docker-compose up -d --build
    - Kiểm tra environment variables trong docker-compose.yml
 
 
+
+
+
+
+
+
+

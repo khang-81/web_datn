@@ -9,3 +9,10 @@ CREATE TABLE categories (
 );
 
 
+
+
+
+
+
+
+

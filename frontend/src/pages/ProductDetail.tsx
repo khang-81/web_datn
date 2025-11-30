@@ -1,9 +1,11 @@
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { productsApi } from '../api/products'
 import { cartApi } from '../api/cart'
 import { useAuth } from '../contexts/AuthContext'
 import { useState } from 'react'
+import ProductReviews from '../components/ProductReviews'
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -23,7 +25,12 @@ const ProductDetail = () => {
     mutationFn: () => cartApi.addItem(Number(id), selectedVariant, quantity),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] })
-      alert('Product added to cart!')
+      toast.success('Product added to cart!')
+      setQuantity(1) // Reset quantity after successful add
+    },
+    onError: (error: any) => {
+      const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to add product to cart'
+      toast.error(errorMessage)
     },
   })
 
@@ -148,14 +155,16 @@ const ProductDetail = () => {
                 <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors font-semibold"
+                    disabled={quantity <= 1}
+                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     −
                   </button>
                   <span className="px-6 py-2 font-semibold text-gray-800 min-w-[60px] text-center">{quantity}</span>
                   <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors font-semibold"
+                    onClick={() => setQuantity(Math.min(product.stockQuantity, quantity + 1))}
+                    disabled={quantity >= product.stockQuantity}
+                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     +
                   </button>
@@ -208,6 +217,74 @@ const ProductDetail = () => {
             </div>
           </div>
         </div>
+
+        {/* Related Products Section */}
+        {product && (
+          <RelatedProducts 
+            categoryId={product.categoryId} 
+            currentProductId={product.id} 
+          />
+        )}
+
+        {/* Reviews Section */}
+        {product && <ProductReviews productId={product.id} />}
+      </div>
+    </div>
+  )
+}
+
+// Related Products Component
+const RelatedProducts = ({ categoryId, currentProductId }: { categoryId: number; currentProductId: number }) => {
+  const { data: relatedProducts, isLoading } = useQuery({
+    queryKey: ['relatedProducts', categoryId, currentProductId],
+    queryFn: async () => {
+      const response = await productsApi.getByCategory(categoryId, 0, 8)
+      // Filter out current product and limit to 4
+      return response.content.filter(p => p.id !== currentProductId).slice(0, 4)
+    },
+    enabled: !!categoryId,
+  })
+
+  if (isLoading || !relatedProducts || relatedProducts.length === 0) {
+    return null
+  }
+
+  return (
+    <div className="mt-12">
+      <h2 className="text-2xl font-bold text-gray-900 mb-6">Related Products</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {relatedProducts.map((relatedProduct) => (
+          <Link
+            key={relatedProduct.id}
+            to={`/products/${relatedProduct.id}`}
+            className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow"
+          >
+            <div className="aspect-square bg-gray-100">
+              <img
+                src={relatedProduct.images[0] || 'https://via.placeholder.com/300'}
+                alt={relatedProduct.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement
+                  target.src = 'https://via.placeholder.com/300'
+                }}
+              />
+            </div>
+            <div className="p-4">
+              <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{relatedProduct.name}</h3>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center">
+                  <svg className="w-4 h-4 text-yellow-400 fill-current" viewBox="0 0 20 20">
+                    <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-600">{relatedProduct.rating.toFixed(1)}</span>
+                <span className="text-xs text-gray-400">({relatedProduct.reviewCount})</span>
+              </div>
+              <p className="text-lg font-bold text-blue-600">${relatedProduct.price.toFixed(2)}</p>
+            </div>
+          </Link>
+        ))}
       </div>
     </div>
   )
