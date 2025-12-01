@@ -26,3 +26,7 @@ CREATE INDEX idx_product_seller ON products(seller_id);
 
 
 
+
+
+
+

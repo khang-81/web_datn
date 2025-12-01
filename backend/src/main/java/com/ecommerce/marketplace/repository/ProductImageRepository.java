@@ -12,7 +12,7 @@ import java.util.List;
 public interface ProductImageRepository extends JpaRepository<ProductImage, Long> {
     List<ProductImage> findByProductId(Long productId);
     
-    @Query("SELECT pi FROM ProductImage pi LEFT JOIN FETCH pi.product WHERE pi.product.id IN :productIds")
+    @Query("SELECT pi FROM ProductImage pi WHERE pi.product.id IN :productIds")
     List<ProductImage> findByProductIdIn(@Param("productIds") List<Long> productIds);
 }
 

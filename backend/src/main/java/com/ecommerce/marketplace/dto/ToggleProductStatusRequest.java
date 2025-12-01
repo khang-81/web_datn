@@ -9,3 +9,7 @@ public class ToggleProductStatusRequest {
     private Boolean active;
 }
 
+
+
+
+

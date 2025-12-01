@@ -25,3 +25,7 @@ CREATE INDEX idx_cart_item_product ON cart_items(product_id);
 
 
 
+
+
+
+

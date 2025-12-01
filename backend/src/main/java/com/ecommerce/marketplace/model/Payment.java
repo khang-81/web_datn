@@ -38,7 +38,7 @@ public class Payment {
     @Builder.Default
     private PaymentStatus status = PaymentStatus.PENDING;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount;
 
     @Column(name = "transaction_id", length = 100)
@@ -59,6 +59,8 @@ public class Payment {
         updatedAt = LocalDateTime.now();
     }
 }
+
+
 
 
 

@@ -1,18 +1,46 @@
 -- Migration to reorganize database for laptop-only marketplace
 -- Categories will be laptop brands: Macbooks, Dell, Asus, Lenovo, HP, Acer, MSI
 
--- Step 1: Create new laptop brand categories (using INSERT with ON CONFLICT)
-INSERT INTO categories (name, description, image_url) VALUES
-('Macbooks', 'Apple MacBook laptops - MacBook Air, MacBook Pro', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop'),
-('Dell', 'Dell laptops - XPS, Inspiron, Latitude, G Series gaming laptops', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop'),
-('Asus', 'ASUS laptops - ROG gaming, ZenBook, VivoBook series', 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop'),
-('Lenovo', 'Lenovo laptops - ThinkPad, IdeaPad, Legion gaming series', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop'),
-('HP', 'HP laptops - EliteBook, Pavilion, Omen gaming series', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop'),
-('Acer', 'Acer laptops - Aspire, Predator gaming, Swift series', 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop'),
-('MSI', 'MSI gaming laptops - Katana, Stealth, Raider series', 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop')
-ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description, image_url = EXCLUDED.image_url;
+-- Step 1: Create new laptop brand categories (insert or update if exists)
+DO $$
+DECLARE
+    cat_names TEXT[] := ARRAY['Macbooks', 'Dell', 'Asus', 'Lenovo', 'HP', 'Acer', 'MSI'];
+    cat_descs TEXT[] := ARRAY[
+        'Apple MacBook laptops - MacBook Air, MacBook Pro',
+        'Dell laptops - XPS, Inspiron, Latitude, G Series gaming laptops',
+        'ASUS laptops - ROG gaming, ZenBook, VivoBook series',
+        'Lenovo laptops - ThinkPad, IdeaPad, Legion gaming series',
+        'HP laptops - EliteBook, Pavilion, Omen gaming series',
+        'Acer laptops - Aspire, Predator gaming, Swift series',
+        'MSI gaming laptops - Katana, Stealth, Raider series'
+    ];
+    cat_images TEXT[] := ARRAY[
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=400&h=300&fit=crop'
+    ];
+    i INT;
+    cat_id BIGINT;
+BEGIN
+    FOR i IN 1..array_length(cat_names, 1) LOOP
+        SELECT id INTO cat_id FROM categories WHERE name = cat_names[i] LIMIT 1;
+        
+        IF cat_id IS NULL THEN
+            INSERT INTO categories (name, description, image_url) 
+            VALUES (cat_names[i], cat_descs[i], cat_images[i]);
+        ELSE
+            UPDATE categories 
+            SET description = cat_descs[i], image_url = cat_images[i]
+            WHERE id = cat_id;
+        END IF;
+    END LOOP;
+END $$;
 
--- Step 2: Update existing laptop products to match new categories BEFORE deleting
+-- Step 3: Update existing laptop products to match new categories BEFORE deleting
 -- Macbooks
 UPDATE products 
 SET category_id = (SELECT id FROM categories WHERE name = 'Macbooks')
@@ -56,7 +84,7 @@ SET name = 'Dell Latitude 5520',
     sku = COALESCE(sku, 'DELL-LAT-5520')
 WHERE name = 'Laptop' AND description = 'High-performance laptop for work and gaming';
 
--- Step 3: Identify products that are NOT laptops
+-- Step 4: Identify products that are NOT laptops
 -- Delete dependent records for non-laptop products
 -- First, find products that don't match any laptop brand pattern
 DELETE FROM product_images WHERE product_id IN (
@@ -99,7 +127,7 @@ DELETE FROM product_variants WHERE product_id IN (
 
 DELETE FROM products WHERE name ILIKE '%LG%' OR name ILIKE '%Microsoft%' OR name ILIKE '%Surface%';
 
--- Step 4: Delete old categories that are not laptop brands (only if they have no products)
+-- Step 5: Delete old categories that are not laptop brands (only if they have no products)
 DELETE FROM categories 
 WHERE name NOT IN ('Macbooks', 'Dell', 'Asus', 'Lenovo', 'HP', 'Acer', 'MSI')
   AND (SELECT COUNT(*) FROM products WHERE category_id = categories.id) = 0;

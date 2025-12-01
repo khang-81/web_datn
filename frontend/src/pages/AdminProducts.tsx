@@ -77,7 +77,7 @@ const AdminProducts = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${product.price.toFixed(2)}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(product.price)}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{product.sellerName}</td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
@@ -136,4 +136,6 @@ const AdminProducts = () => {
 }
 
 export default AdminProducts
+
+
 

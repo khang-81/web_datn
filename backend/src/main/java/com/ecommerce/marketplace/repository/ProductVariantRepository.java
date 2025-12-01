@@ -12,7 +12,7 @@ import java.util.List;
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
     List<ProductVariant> findByProductId(Long productId);
     
-    @Query("SELECT pv FROM ProductVariant pv LEFT JOIN FETCH pv.product WHERE pv.product.id IN :productIds")
+    @Query("SELECT pv FROM ProductVariant pv WHERE pv.product.id IN :productIds")
     List<ProductVariant> findByProductIdIn(@Param("productIds") List<Long> productIds);
 }
 

@@ -60,7 +60,7 @@ const AdminOrders = () => {
                           {order.status}
                         </span>
                         <span className="text-lg font-bold text-blue-600">
-                          ${order.totalAmount.toFixed(2)}
+                          {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(order.totalAmount)}
                         </span>
                       </div>
                     </div>
@@ -74,7 +74,7 @@ const AdminOrders = () => {
                           {order.items.map((item) => (
                             <div key={item.id} className="flex justify-between text-sm">
                               <span className="text-gray-700">{item.productName} × {item.quantity}</span>
-                              <span className="text-gray-900 font-semibold">${item.subtotal.toFixed(2)}</span>
+                              <span className="text-gray-900 font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(item.subtotal)}</span>
                             </div>
                           ))}
                         </div>
@@ -126,4 +126,6 @@ const AdminOrders = () => {
 }
 
 export default AdminOrders
+
+
 

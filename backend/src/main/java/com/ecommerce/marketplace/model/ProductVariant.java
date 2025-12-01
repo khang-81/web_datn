@@ -1,5 +1,6 @@
 package com.ecommerce.marketplace.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,7 @@ public class ProductVariant {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
+    @JsonIgnore
     private Product product;
 
     @Column(nullable = false, length = 100)
@@ -29,7 +31,7 @@ public class ProductVariant {
     @Column(length = 100)
     private String value; // e.g., "Large", "Red"
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal price;
 
     @Column(name = "stock_quantity", nullable = false)
@@ -39,6 +41,8 @@ public class ProductVariant {
     @Column(length = 100)
     private String sku;
 }
+
+
 
 
 

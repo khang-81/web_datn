@@ -94,40 +94,12 @@ public class ProductService {
     public ProductDto getProductById(Long id) {
         Product product = productRepository.findByIdWithRelations(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", "id", id));
-        return convertToDto(product);
-    }
-    
-    private ProductDto convertToDto(Product product) {
-        // For single product (getProductById), use entity's collections
-        List<String> images = new ArrayList<>();
-        if (product.getImages() != null && !product.getImages().isEmpty()) {
-            images = product.getImages().stream()
-                    .sorted((a, b) -> {
-                        if (a.getIsPrimary() != null && a.getIsPrimary()) return -1;
-                        if (b.getIsPrimary() != null && b.getIsPrimary()) return 1;
-                        int orderA = a.getDisplayOrder() != null ? a.getDisplayOrder() : Integer.MAX_VALUE;
-                        int orderB = b.getDisplayOrder() != null ? b.getDisplayOrder() : Integer.MAX_VALUE;
-                        return Integer.compare(orderA, orderB);
-                    })
-                    .map(ProductImage::getImageUrl)
-                    .collect(Collectors.toList());
-        }
         
-        List<ProductVariantDto> variants = new ArrayList<>();
-        if (product.getVariants() != null && !product.getVariants().isEmpty()) {
-            variants = product.getVariants().stream()
-                    .map(v -> ProductVariantDto.builder()
-                            .id(v.getId())
-                            .name(v.getName())
-                            .value(v.getValue())
-                            .price(v.getPrice())
-                            .stockQuantity(v.getStockQuantity())
-                            .sku(v.getSku())
-                            .build())
-                    .collect(Collectors.toList());
-        }
+        // Fetch images and variants separately to avoid circular reference
+        List<ProductImage> images = productImageRepository.findByProductId(id);
+        List<ProductVariant> variants = productVariantRepository.findByProductId(id);
         
-        return buildProductDto(product, images, variants);
+        return convertToDto(product, images, variants);
     }
     
     private ProductDto convertToDto(Product product, List<ProductImage> images, List<ProductVariant> variants) {

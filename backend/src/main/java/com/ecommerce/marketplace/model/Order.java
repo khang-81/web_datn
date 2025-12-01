@@ -35,10 +35,10 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal totalAmount;
 
-    @Column(nullable = false, precision = 10, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal shippingFee;
 
     @Column(name = "shipping_address", nullable = false, length = 500)
@@ -82,6 +82,8 @@ public class Order {
         updatedAt = LocalDateTime.now();
     }
 }
+
+
 
 
 

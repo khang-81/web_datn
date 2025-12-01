@@ -1,5 +1,6 @@
 package com.ecommerce.marketplace.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ public class ProductImage {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
+    @JsonIgnore
     private Product product;
 
     @Column(name = "image_url", nullable = false, length = 500)
@@ -32,6 +34,8 @@ public class ProductImage {
     @Builder.Default
     private Integer displayOrder = 0;
 }
+
+
 
 
 

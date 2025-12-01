@@ -152,7 +152,7 @@ const Home = () => {
                       </span>
                     </div>
                     <p className="text-2xl font-bold text-blue-600">
-                      ${product.price.toFixed(2)}
+                      {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(product.price)}
                     </p>
                   </div>
                 </Link>

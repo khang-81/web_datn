@@ -93,7 +93,7 @@ const OrderHistory = () => {
                           <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-lg font-bold text-gray-900">${item.subtotal.toFixed(2)}</p>
+                          <p className="text-lg font-bold text-gray-900">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(item.subtotal)}</p>
                         </div>
                       </div>
                     ))}
@@ -114,15 +114,15 @@ const OrderHistory = () => {
                         <div className="space-y-2">
                           <div className="flex justify-between text-gray-700">
                             <span>Subtotal:</span>
-                            <span className="font-semibold">${(order.totalAmount - order.shippingFee).toFixed(2)}</span>
+                            <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(order.totalAmount - order.shippingFee)}</span>
                           </div>
                           <div className="flex justify-between text-gray-700">
                             <span>Shipping:</span>
-                            <span className="font-semibold">${order.shippingFee.toFixed(2)}</span>
+                            <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(order.shippingFee)}</span>
                           </div>
                           <div className="border-t border-gray-300 pt-2 flex justify-between text-lg">
                             <span className="font-bold text-gray-900">Total:</span>
-                            <span className="font-bold text-blue-600">${order.totalAmount.toFixed(2)}</span>
+                            <span className="font-bold text-blue-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(order.totalAmount)}</span>
                           </div>
                         </div>
                       </div>

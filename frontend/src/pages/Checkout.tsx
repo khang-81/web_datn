@@ -205,15 +205,15 @@ const Checkout = () => {
                                 <div className="space-y-3 mb-6">
                                     <div className="flex justify-between text-gray-700">
                                         <span>Subtotal:</span>
-                                        <span className="font-semibold">${cart.totalAmount.toFixed(2)}</span>
+                                        <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(cart.totalAmount)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-700">
                                         <span>Shipping:</span>
-                                        <span className="font-semibold">${shippingFee.toFixed(2)}</span>
+                                        <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(shippingFee)}</span>
                                     </div>
                                     <div className="border-t border-gray-200 pt-3 flex justify-between text-lg">
                                         <span className="font-bold text-gray-900">Total:</span>
-                                        <span className="font-bold text-blue-600">${total.toFixed(2)}</span>
+                                        <span className="font-bold text-blue-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(total)}</span>
                                     </div>
                                 </div>
                                 <button

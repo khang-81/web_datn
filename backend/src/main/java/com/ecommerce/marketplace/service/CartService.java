@@ -11,7 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -31,13 +33,19 @@ public class CartService {
     @Autowired
     private UserRepository userRepository;
     
+    @Autowired
+    private ProductImageRepository productImageRepository;
+    
     public CartDto getCart(Long userId) {
         Cart cart = cartRepository.findByUserId(userId)
                 .orElseGet(() -> {
                     User user = userRepository.findById(userId)
                             .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
                     Cart newCart = Cart.builder().user(user).build();
-                    return cartRepository.save(newCart);
+                    Cart savedCart = cartRepository.save(newCart);
+                    // Force fetch items after save
+                    return cartRepository.findByUserId(userId)
+                            .orElse(savedCart);
                 });
         return convertToDto(cart);
     }
@@ -132,9 +140,23 @@ public class CartService {
     }
     
     private CartDto convertToDto(Cart cart) {
+        // Fetch product images separately to avoid circular reference
+        List<Long> productIds = cart.getItems().stream()
+                .map(item -> item.getProduct().getId())
+                .distinct()
+                .collect(Collectors.toList());
+        
+        Map<Long, List<ProductImage>> imagesMap = Collections.emptyMap();
+        if (!productIds.isEmpty()) {
+            imagesMap = productImageRepository.findByProductIdIn(productIds).stream()
+                    .collect(Collectors.groupingBy(img -> img.getProduct().getId()));
+        }
+        
+        final Map<Long, List<ProductImage>> finalImagesMap = imagesMap;
+        
         List<CartItemDto> items = cart.getItems().stream()
                 .map(item -> {
-                    String productImage = item.getProduct().getImages().stream()
+                    String productImage = finalImagesMap.getOrDefault(item.getProduct().getId(), Collections.emptyList()).stream()
                             .filter(ProductImage::getIsPrimary)
                             .findFirst()
                             .map(ProductImage::getImageUrl)

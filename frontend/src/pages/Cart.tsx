@@ -105,7 +105,7 @@ const Cart = () => {
                                         {item.variantName && (
                                             <p className="text-sm text-gray-600 mb-2">{item.variantName}</p>
                                         )}
-                                        <p className="text-xl font-bold text-blue-600 mb-4">${item.price.toFixed(2)}</p>
+                                        <p className="text-xl font-bold text-blue-600 mb-4">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(item.price)}</p>
                                         
                                         <div className="flex items-center justify-between flex-wrap gap-4">
                                             <div className="flex items-center border border-gray-300 rounded-lg overflow-hidden">
@@ -130,7 +130,7 @@ const Cart = () => {
                                             <div className="flex items-center gap-4">
                                                 <div className="text-right">
                                                     <p className="text-xs text-gray-500">Subtotal</p>
-                                                    <p className="text-lg font-bold text-gray-900">${item.subtotal.toFixed(2)}</p>
+                                                    <p className="text-lg font-bold text-gray-900">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(item.subtotal)}</p>
                                                 </div>
                                                 <button
                                                     onClick={() => {
@@ -162,15 +162,15 @@ const Cart = () => {
                             <div className="space-y-4 mb-6">
                                 <div className="flex justify-between text-gray-700">
                                     <span>Subtotal:</span>
-                                    <span className="font-semibold">${cart.totalAmount.toFixed(2)}</span>
+                                    <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(cart.totalAmount)}</span>
                                 </div>
                                 <div className="flex justify-between text-gray-700">
                                     <span>Shipping:</span>
-                                    <span className="font-semibold">${shippingFee.toFixed(2)}</span>
+                                    <span className="font-semibold">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(shippingFee)}</span>
                                 </div>
                                 <div className="border-t border-gray-200 pt-4 flex justify-between text-lg">
                                     <span className="font-bold text-gray-900">Total:</span>
-                                    <span className="font-bold text-blue-600">${total.toFixed(2)}</span>
+                                    <span className="font-bold text-blue-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(total)}</span>
                                 </div>
                             </div>
                             <button

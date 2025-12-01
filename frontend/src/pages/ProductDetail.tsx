@@ -13,6 +13,7 @@ const ProductDetail = () => {
   const { isAuthenticated } = useAuth()
   const [quantity, setQuantity] = useState(1)
   const [selectedVariant, setSelectedVariant] = useState<number | null>(null)
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const queryClient = useQueryClient()
 
   const { data: product, isLoading } = useQuery({
@@ -25,8 +26,9 @@ const ProductDetail = () => {
     mutationFn: () => cartApi.addItem(Number(id), selectedVariant, quantity),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] })
-      toast.success('Product added to cart!')
+      toast.success('Đã thêm sản phẩm vào giỏ hàng!')
       setQuantity(1) // Reset quantity after successful add
+      setSelectedVariant(null) // Reset variant selection
     },
     onError: (error: any) => {
       const errorMessage = error.response?.data?.error || error.response?.data?.message || 'Failed to add product to cart'
@@ -86,9 +88,9 @@ const ProductDetail = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Product Images */}
           <div className="bg-white rounded-xl overflow-hidden shadow-lg">
-            <div className="aspect-square bg-gray-100">
+            <div className="aspect-square bg-gray-100 relative">
               <img
-                src={product.images[0] || 'https://via.placeholder.com/500'}
+                src={product.images[selectedImageIndex] || product.images[0] || 'https://via.placeholder.com/500'}
                 alt={product.name}
                 className="w-full h-full object-cover"
                 onError={(e) => {
@@ -96,13 +98,51 @@ const ProductDetail = () => {
                   target.src = 'https://via.placeholder.com/500'
                 }}
               />
+              {product.images.length > 1 && (
+                <>
+                  <button
+                    onClick={() => setSelectedImageIndex((prev) => (prev > 0 ? prev - 1 : product.images.length - 1))}
+                    className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-all"
+                    aria-label="Previous image"
+                  >
+                    <svg className="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => setSelectedImageIndex((prev) => (prev < product.images.length - 1 ? prev + 1 : 0))}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-lg transition-all"
+                    aria-label="Next image"
+                  >
+                    <svg className="w-5 h-5 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </>
+              )}
             </div>
             {product.images.length > 1 && (
               <div className="grid grid-cols-4 gap-2 p-4 border-t border-gray-200">
                 {product.images.slice(0, 4).map((image, index) => (
-                  <div key={index} className="aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer hover:ring-2 ring-blue-500">
-                    <img src={image} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
-                  </div>
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={`aspect-square bg-gray-100 rounded-lg overflow-hidden cursor-pointer transition-all ${
+                      selectedImageIndex === index
+                        ? 'ring-2 ring-blue-500 ring-offset-2'
+                        : 'hover:ring-2 ring-blue-300'
+                    }`}
+                  >
+                    <img
+                      src={image}
+                      alt={`${product.name} ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement
+                        target.src = 'https://via.placeholder.com/150'
+                      }}
+                    />
+                  </button>
                 ))}
               </div>
             )}
@@ -122,7 +162,7 @@ const ProductDetail = () => {
               <span className="text-gray-500">({product.reviewCount} reviews)</span>
             </div>
 
-            <p className="text-4xl font-bold text-blue-600 mb-6">${product.price.toFixed(2)}</p>
+            <p className="text-4xl font-bold text-blue-600 mb-6">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(product.price)}</p>
 
             <p className="text-gray-700 mb-8 leading-relaxed">{product.description}</p>
 
@@ -141,7 +181,7 @@ const ProductDetail = () => {
                           : 'border-gray-300 hover:border-blue-400 text-gray-700'
                       }`}
                     >
-                      {variant.name}: {variant.value} - ${variant.price.toFixed(2)}
+                      {variant.name}: {variant.value} - {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(variant.price)}
                     </button>
                   ))}
                 </div>
@@ -281,7 +321,7 @@ const RelatedProducts = ({ categoryId, currentProductId }: { categoryId: number;
                 <span className="text-sm text-gray-600">{relatedProduct.rating.toFixed(1)}</span>
                 <span className="text-xs text-gray-400">({relatedProduct.reviewCount})</span>
               </div>
-              <p className="text-lg font-bold text-blue-600">${relatedProduct.price.toFixed(2)}</p>
+              <p className="text-lg font-bold text-blue-600">{new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(relatedProduct.price)}</p>
             </div>
           </Link>
         ))}

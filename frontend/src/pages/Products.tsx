@@ -166,7 +166,7 @@ const Products = () => {
           {categories && (
             <aside className="lg:col-span-1 space-y-6">
               {/* Categories */}
-              <div className="bg-white rounded-xl p-6 shadow-md sticky top-24">
+              <div className="bg-white rounded-xl p-6 shadow-md sticky top-20">
                 <h3 className="text-lg font-semibold text-gray-800 mb-4">Categories</h3>
                 <ul className="space-y-2">
                   <li>
@@ -343,7 +343,7 @@ const Products = () => {
                         </div>
                         <div className="flex items-center justify-between mb-3">
                           <p className="text-2xl font-bold text-blue-600">
-                            ${product.price.toFixed(2)}
+                            {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0 }).format(product.price)}
                           </p>
                           {product.stockQuantity > 0 && (
                             <span className="text-xs text-gray-500">In Stock</span>
